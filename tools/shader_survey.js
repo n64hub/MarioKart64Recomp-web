@@ -15,6 +15,10 @@
 //   untilMenu(menu, ms), untilRacing(ms)  resolve once the menus show that one (8 the logos, 10 the title) or a race
 //       has started, or after ms.
 //   state()  the game state, menu, mode and course, for the console.
+//   tap(pad, button, ms), padsUntil(test, ms), speed(player)  for tools/play_plan_pads.json, with N64Recomp-browser's
+//       tools/gamepad_probe.js preloaded: tap presses a stand-in pad's button (the standard mapping's number, 0 A)
+//       for ms and lets go; padsUntil taps A on pads 0 and 1 in turn until test() holds, as two players press through
+//       the menus to a race, or after ms; speed is a player's currentSpeed, which a kart only gains from its pad's A.
 (() => {
   const word = (a) => n64r(a & ~3) >>> 0;
   const rb = (a) => (word(a) >>> (24 - 8 * (a & 3))) & 0xff;
@@ -91,6 +95,29 @@
   window.lastLap = () => {
     for (let i = 0; i < 8; i++) n64w(gLapCountByPlayerId + i * 4, 2);
     return state();
+  };
+
+  window.tap = async (index, button = 0, ms = 120) => {
+    padSet(index, { buttons: { [button]: 1 } });
+    await sleep(ms);
+    padSet(index);
+    await sleep(ms);
+    return state();
+  };
+
+  window.padsUntil = async (test, ms) => {
+    const end = Date.now() + ms;
+    for (let i = 0; !test() && Date.now() < end; i++) {
+      await tap(i & 1, 0);
+      await sleep(250);
+    }
+    return test() ? state() : false;
+  };
+
+  window.speed = (i) => {
+    const view = new DataView(new ArrayBuffer(4));
+    view.setUint32(0, word(gPlayers + i * playerSize + 0x9C));
+    return view.getFloat32(0);
   };
 
   window.untilMenu = (menu, ms) => until(() => word(gGamestate) === 0 && word(gMenuSelection) === menu, ms).then(() => state());

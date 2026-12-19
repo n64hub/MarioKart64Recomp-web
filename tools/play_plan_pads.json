@@ -1,0 +1,62 @@
+{
+  "header": [
+    "Mario Kart 64's pads plan for N64Recomp-browser's tools/play_page.mjs, played with its tools/gamepad_probe.js as the",
+    "preload (--preload): two stand-in pads plugged in at the launcher, before Start Game, as a player's pads are there",
+    "when the game starts. The keyboard plays the title and moves the main menu's cursor to 2P, which opens",
+    "RecompFrontend's Assign Players (the game's patches/menus.c asks for two players); each pad's A takes it a player,",
+    "in turn, and the pads then press A through the menus to a 2P Grand Prix's first race, Luigi Raceway, split",
+    "screen. Each player's kart has to gain speed from its own pad's A (speed(), the player's currentSpeed) before the",
+    "game's kart AI drives both for the rest of the minute. Then Bowser's Castle with two players, whose torches' smoke",
+    "(render_object_smoke_particles, drawn in every camera since upstream's bfec7d5) is in both screens' shots."
+  ],
+  "page": "MarioKart64Recompiled.html",
+  "load": [
+    ["until", "RT64: all \\d+ prebuilt shaders built|once the game draws", 45000],
+    ["wait", 3000]
+  ],
+  "setup": [
+    ["rom", 1158, 502],
+    ["wait", 3000]
+  ],
+  "start": [
+    ["eval", "plugPads(2)"],
+    ["click", 1158, 502],
+    ["wait", 3000],
+    ["evalFile", "shader_survey.js"],
+    ["eval", "untilMenu(10, 30000)"],
+    ["wait", 3000]
+  ],
+  "play": [
+    ["pressUntil", "Space", " ", 32, 100, 700, "n64r(0x800DC50C) === 0 && n64r(0x800E86A0) === 11", 20000],
+    ["wait", 2000],
+    ["pressUntil", "KeyD", "d", 68, 100, 700, "((n64r(0x8018EDF0) >>> 0) & 0xff) === 2", 10000],
+    ["wait", 2000],
+    ["shot", "assign.png"],
+    ["eval", "tap(0)"],
+    ["wait", 1000],
+    ["eval", "tap(1)"],
+    ["wait", 1500],
+    ["shot", "assigned.png"],
+    ["eval", "tap(0)"],
+    ["wait", 1500],
+    ["shot", "confirmed.png"],
+    ["need", "padsUntil(() => n64r(0x800DC50C) === 4 && (n64r(0x800DC5A4) >>> 16) === 8, 60000)"],
+    ["wait", 4000],
+    ["eval", "padSet(0, { buttons: { 0: 1 } }) && padSet(1, { buttons: { 0: 1 } })"],
+    ["wait", 12000],
+    ["eval", "`speeds ${speed(0)} ${speed(1)}`"],
+    ["need", "speed(0) > 0.5 && speed(1) > 0.5"],
+    ["shot", "luigi_2p.png"],
+    ["eval", "padSet(0) && padSet(1) && autopilot()"],
+    ["wait", 45000],
+    ["shot", "luigi_2p_end.png"],
+    ["need", "race({ mode: 0, players: 2, screen: 1, cup: 2, course: 3 })"],
+    ["eval", "autopilot()"],
+    ["wait", 8000],
+    ["shot", "bowser_2p.png"],
+    ["wait", 15000],
+    ["shot", "bowser_2p_torches.png"],
+    ["wait", 15000],
+    ["eval", "state()"]
+  ]
+}

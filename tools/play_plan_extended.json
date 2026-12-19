@@ -16,11 +16,11 @@
     ["wait", 3000]
   ],
   "setup": [
-    ["rom", 628, 364],
+    ["rom", 1158, 502],
     ["wait", 3000]
   ],
   "start": [
-    ["click", 628, 364],
+    ["click", 1158, 502],
     ["wait", 3000],
     ["evalFile", "shader_survey.js"],
     ["eval", "untilMenu(10, 30000)"],
