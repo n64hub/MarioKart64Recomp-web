@@ -6,16 +6,17 @@
 #
 # Recorded by code, not by playing: bash tools/record_shaders.sh (its header says how) runs N64Recomp-browser's
 # tools/record_shaders.mjs with tools/shader_plan.json, which loads the page fresh for each section and has
-# tools/shader_survey.js start each race the way the pause menu's Retry does, with the kart AI driving. Section 0 is
-# the launcher, the logos and the title; then the menus to a Grand Prix's first race, each course at 150cc for a lap
-# or more, each battle arena with four players, Versus with two, three and four (DK's Jungle Parkway), Time Trials, a
-# race's finish and results (Mario Raceway, and Banshee Boardwalk at 150cc), Bowser's Castle in mirror mode, the
-# award ceremony and the credits; a section the plan names twice is one section here, recorded a load each. Not
-# recorded: the menus past those a Grand Prix passes through (options, data, records), mirror mode on the other
-# courses, ghosts, and what a course draws further in than the AI drove. The results section's last three are
-# tools/play_plan.json's misses in Chrome and Firefox: a Grand Prix's first race's finish, its results and the
-# next course's start, played in one load as a player goes on with a cup. Flags follow settings (filtering, HDR,
-# MSAA, upscaling), so a change to one of those defaults means recording again.
+# tools/shader_survey.js start each race the way the pause menu's Retry does, with the kart AI driving. Section 0 is the
+# launcher, the logos and the title; then the menus to a Grand Prix's first race, each course at 150cc for a lap or more
+# (Luigi Raceway in a 2P Grand Prix too), each battle arena with four players, Versus with two, three and four (DK's
+# Jungle Parkway), Time Trials, a race's finish and results (Mario Raceway, and Banshee Boardwalk at 150cc), Bowser's
+# Castle in mirror mode, the award ceremony and the credits; a section the plan names twice is one section here,
+# recorded a load each. Not recorded: the menus past those a Grand Prix passes through (options, data, records), mirror
+# mode on the other courses, ghosts, and what a course draws further in than the AI drove. The results section's last
+# three are tools/play_plan.json's misses in Chrome and Firefox: a Grand Prix's first race's finish, its results and the
+# next course's start, played in one load as a player goes on with a cup. The luigi section's last is
+# tools/play_plan_pads.json's miss in Chrome, in a 2P Grand Prix. Flags follow settings (filtering, HDR, MSAA,
+# upscaling), so a change to one of those defaults means recording again.
 0f0a4000 00882cff fcffffff fffe793c 0800000b
 00552078 00882cff fcffffff fffcf87c 088a000c
 00504240 00882cff fcffffff fffdf6fb 0800000b
@@ -75,6 +76,8 @@ section luigi
 00552078 00882cff fcffffff fffe793c 08000008
 004045d8 00882cff fcffffff fffe793c 08000008
 0f0a7008 00808cff fcffffff fffcf279 04cb540b
+00504b53 00882cff fc309661 552eff7f 0ccb540c
+00504240 00888cff fc60b2c1 5565feff 0ccb540c
 section moomoo
 00504240 00882cff fcffffff fffdf2f9 0ccb540c
 0f0a4000 00882cff fcffffff fffe793c 0800000c
