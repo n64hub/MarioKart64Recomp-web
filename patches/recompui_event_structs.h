@@ -43,15 +43,15 @@ typedef struct {
         } click;
 
         struct {
-            int active;
+            bool active;
         } focus;
 
         struct {
-            int active;
+            bool active;
         } hover;
 
         struct {
-            int active;
+            bool active;
         } enable;
 
         struct {

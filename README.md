@@ -2,8 +2,7 @@
 
 > [!WARNING]
 > **This is n64hub/MarioKart64Recomp-web, a fork, not MarioKart64Recomp.** Its `main` branch is sonicdcer's
-> [MarioKart64Recomp](https://github.com/sonicdcer/MarioKart64Recomp) moved onto
-> [RecompFrontend](https://github.com/N64Recomp/RecompFrontend) and built into a web page (WebGPU, through
+> [MarioKart64Recomp](https://github.com/sonicdcer/MarioKart64Recomp) built into a web page (WebGPU, through
 > [N64Recomp-browser](https://github.com/n64hub/N64Recomp-browser)), and everything on it past sonicdcer's commits
 > was written by AI (Claude). It is not made, endorsed or supported by MarioKart64Recomp's authors: nothing here is
 > offered upstream, and please don't take issues with this fork to them. Building it: [BUILDING.md](BUILDING.md).
@@ -17,13 +16,12 @@ page is built from this branch, so it can be a commit or two behind.
 
 ## What this fork changes
 
-- The launcher and menus are RecompFrontend's, which every N64Recomp-browser page uses, in place of the copy of
-  Zelda 64: Recompiled's that upstream carries. `lib/rt64`, `lib/N64ModernRuntime` and `lib/RecompFrontend` are
-  upstream's at the commits N64Recomp-browser's web forks are built on, patched by its `patches/apply.cmake`, for the
-  native build too. The game's patches and its settings are upstream's.
-- No Controller Pak, natively too: the runtime this is built on answers that no pak is plugged in (upstream's own
-  runtime keeps one in a file). Time Trials keeps its ghosts there, so they aren't saved; records and Grand Prix
-  results are, in the cartridge's EEPROM.
+- The game, its launcher and menus (RecompFrontend's), its multiplayer and its settings are upstream's.
+  `lib/rt64`, `lib/N64ModernRuntime` and `lib/RecompFrontend` are at upstream's own commits, patched by
+  N64Recomp-browser's `patches/apply.cmake`, for the native build too. The web support in those patches is behind
+  `__EMSCRIPTEN__`, so a native build plays as upstream's does.
+- On the page `src/main/main.cpp` plays sound through N64Recomp-browser's audio output and asks for no native file
+  dialogs and no haptics, which a browser hasn't got.
 - The boot's first display list is written to the larger pool that upstream's patches give every frame
   (`patches/gfx_config.c`, `rendering_init`), where its task points: upstream writes it to the game's own pool, so the
   first task pointed at an empty one, and the page hung or crashed at boot about once in twenty.
@@ -35,7 +33,7 @@ What porting it found is in [BUILDING.md](BUILDING.md#what-porting-it-found).
 # MarioKart 64: Recompiled
 MarioKart 64: Recompiled is a project that uses [N64: Recompiled](https://github.com/Mr-Wiseguy/N64Recomp) to **statically recompile** MarioKart 64 into a native port with many new features and enhancements. This project uses [RT64](https://github.com/rt64/rt64) as the rendering engine to provide some of these enhancements.
 
-### [Download the latest release here](https://gitlab.com/sonicdcer/MarioKart64Recomp/-/releases).
+### [Download the latest release here](https://github.com/sonicdcer/MarioKart64Recomp/releases/latest).
 
 Join the [N64: Recompiled Community Discord](https://discord.gg/AWZThJ4dPf) to discuss this and other N64: Recompiled projects!
 

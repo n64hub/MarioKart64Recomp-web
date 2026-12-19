@@ -2,10 +2,12 @@
 
 #include "recomp.h"
 #include "librecomp/overlays.hpp"
-#include "mk64.h"
+#include "zelda_config.h"
 #include "recompinput/recompinput.h"
 #include "recompui/recompui.h"
 #include "recompui/renderer.h"
+#include "composites/ui_assign_players_modal.h"
+#include "zelda_sound.h"
 #include "librecomp/helpers.hpp"
 // #include "../patches/input.h"
 // #include "../patches/graphics.h"
@@ -53,6 +55,7 @@ extern "C" void recomp_get_gyro_deltas(uint8_t* rdram, recomp_context* ctx) {
     float* x_out = _arg<0, float*>(rdram, ctx);
     float* y_out = _arg<1, float*>(rdram, ctx);
 
+    // TODO: use controller number
     recompinput::get_gyro_deltas(0, x_out, y_out);
 }
 
@@ -87,6 +90,39 @@ extern "C" void recomp_get_window_resolution(uint8_t* rdram, recomp_context* ctx
     MEM_W(0, height_out) = (u32) height;
 }
 
+extern "C" void recomp_set_multiplayer_min_max_two_players(uint8_t* rdram, recomp_context* ctx) {
+    recompinput::players::set_player_count_range(2, 2);
+    recompinput::players::set_single_player_mode(false);
+}
+
+extern "C" void recomp_set_multiplayer_min_max_three_players(uint8_t* rdram, recomp_context* ctx) {
+    recompinput::players::set_player_count_range(3, 3);
+    recompinput::players::set_single_player_mode(false);
+}
+
+extern "C" void recomp_set_multiplayer_min_max_four_players(uint8_t* rdram, recomp_context* ctx) {
+    recompinput::players::set_player_count_range(4, 4);
+    recompinput::players::set_single_player_mode(false);
+}
+
+extern "C" void recomp_set_singleplayer_mode(uint8_t* rdram, recomp_context* ctx) {
+    recompinput::players::set_single_player_mode(true);
+}
+
+extern "C" void recomp_check_player_assignment_cancelled(uint8_t* rdram, recomp_context* ctx) {
+    bool cancelled =
+        recompui::AssignPlayersModal::check_is_open() &&
+        !recompinput::playerassignment::is_active() &&
+        !recompinput::players::has_enough_players_assigned();
+
+    if (cancelled) {
+        recompinput::players::set_single_player_mode(true);
+        recompinput::playerassignment::stop_and_close_modal();
+    }
+
+    _return(ctx, static_cast<s32>(cancelled ? 1 : 0));
+}
+
 extern "C" void recomp_get_aspect_ratio(uint8_t* rdram, recomp_context* ctx) {
     ultramodern::renderer::GraphicsConfig graphics_config = ultramodern::renderer::get_graphics_config();
     float original = _arg<0, float>(rdram, ctx);
@@ -104,45 +140,34 @@ extern "C" void recomp_get_aspect_ratio(uint8_t* rdram, recomp_context* ctx) {
     }
 }
 
-// Zelda 64: Recompiled's settings, which upstream carried over and never showed: answered with the defaults it kept.
-extern "C" void recomp_get_targeting_mode(uint8_t* rdram, recomp_context* ctx) {
-    _return(ctx, 0); // Switch
-}
-
-extern "C" void recomp_get_bgm_volume(uint8_t* rdram, recomp_context* ctx) {
-    _return(ctx, mk64::get_bgm_volume() / 100.0f);
-}
-
+#if 0
 extern "C" void recomp_set_bgm_volume_100(uint8_t* rdram, recomp_context* ctx) {
-    mk64::set_bgm_volume(100);
+    zelda64::set_bgm_volume(100);
 }
 
 extern "C" void recomp_set_bgm_volume_59(uint8_t* rdram, recomp_context* ctx) {
-    mk64::set_bgm_volume(59);
+    zelda64::set_bgm_volume(59);
 }
 
 extern "C" void recomp_set_bgm_volume_0(uint8_t* rdram, recomp_context* ctx) {
-    mk64::set_bgm_volume(0);
+    zelda64::set_bgm_volume(0);
+}
+#endif
+
+extern "C" void recomp_get_bgm_volume(uint8_t* rdram, recomp_context* ctx) {
+    _return(ctx, zelda64::get_bgm_volume() / 100.0f);
 }
 
 extern "C" void recomp_get_sfx_volume(uint8_t* rdram, recomp_context* ctx) {
-    _return(ctx, mk64::get_sfx_volume() / 100.0f);
+    _return(ctx, zelda64::get_sfx_volume() / 100.0f);
 }
 
-extern "C" void recomp_get_env_volume(uint8_t* rdram, recomp_context* ctx) {
-    _return(ctx, mk64::get_env_volume() / 100.0f);
-}
-
-extern "C" void recomp_get_low_health_beeps_enabled(uint8_t* rdram, recomp_context* ctx) {
-    _return(ctx, static_cast<u32>(1));
+extern "C" void recomp_get_fanfare_volume(uint8_t* rdram, recomp_context* ctx) {
+    _return(ctx, zelda64::get_fanfare_volume() / 100.0f);
 }
 
 extern "C" void recomp_time_us(uint8_t* rdram, recomp_context* ctx) {
     _return(ctx, static_cast<u32>(std::chrono::duration_cast<std::chrono::microseconds>(ultramodern::time_since_start()).count()));
-}
-
-extern "C" void recomp_autosave_enabled(uint8_t* rdram, recomp_context* ctx) {
-    _return(ctx, static_cast<s32>(1));
 }
 
 extern "C" void recomp_load_overlays(uint8_t * rdram, recomp_context * ctx) {
@@ -153,85 +178,12 @@ extern "C" void recomp_load_overlays(uint8_t * rdram, recomp_context * ctx) {
     load_overlays(rom, ram, size);
 }
 
+#if 0
 extern "C" void recomp_high_precision_fb_enabled(uint8_t * rdram, recomp_context * ctx) {
     _return(ctx, static_cast<s32>(recompui::renderer::RT64HighPrecisionFBEnabled()));
 }
+#endif
 
 extern "C" void recomp_get_resolution_scale(uint8_t* rdram, recomp_context* ctx) {
     _return(ctx, ultramodern::get_resolution_scale());
-}
-
-extern "C" void recomp_get_inverted_axes(uint8_t* rdram, recomp_context* ctx) {
-    s32* x_out = _arg<0, s32*>(rdram, ctx);
-    s32* y_out = _arg<1, s32*>(rdram, ctx);
-
-    // Invert Y
-    *x_out = 0;
-    *y_out = 1;
-}
-
-extern "C" void recomp_get_analog_inverted_axes(uint8_t* rdram, recomp_context* ctx) {
-    s32* x_out = _arg<0, s32*>(rdram, ctx);
-    s32* y_out = _arg<1, s32*>(rdram, ctx);
-
-    // None
-    *x_out = 0;
-    *y_out = 0;
-}
-
-extern "C" void recomp_analog_cam_enabled(uint8_t* rdram, recomp_context* ctx) {
-    _return<s32>(ctx, 0); // Off
-}
-
-extern "C" void recomp_get_camera_inputs(uint8_t* rdram, recomp_context* ctx) {
-    float* x_out = _arg<0, float*>(rdram, ctx);
-    float* y_out = _arg<1, float*>(rdram, ctx);
-
-    // TODO expose this in the menu
-    constexpr float radial_deadzone = 0.05f;
-
-    float x, y;
-
-    recompinput::get_right_analog(0, &x, &y);
-
-    float magnitude = sqrtf(x * x + y * y);
-
-    if (magnitude < radial_deadzone) {
-        *x_out = 0.0f;
-        *y_out = 0.0f;
-    }
-    else {
-        float x_normalized = x / magnitude;
-        float y_normalized = y / magnitude;
-
-        *x_out = x_normalized * ((magnitude - radial_deadzone) / (1 - radial_deadzone));
-        *y_out = y_normalized * ((magnitude - radial_deadzone) / (1 - radial_deadzone));
-    }
-}
-
-extern "C" void recomp_set_right_analog_suppressed(uint8_t* rdram, recomp_context* ctx) {
-    s32 suppressed = _arg<0, s32>(rdram, ctx);
-
-    recompinput::set_right_analog_suppressed(suppressed);
-}
-
-// Zelda 64: Recompiled's warp and time of day, which upstream's patches declare and never call: nothing is pending.
-extern "C" void recomp_get_pending_warp(uint8_t* rdram, recomp_context* ctx) {
-    _return<uint32_t>(ctx, 0xFFFF);
-}
-
-extern "C" void recomp_get_pending_set_time(uint8_t* rdram, recomp_context* ctx) {
-    _return<uint32_t>(ctx, 0xFFFF);
-}
-
-// The Controller Pak: the runtime this is built on answers every other osPfs call with no pak plugged in
-// (librecomp's pak.cpp), so these two say the same. Time Trials keeps its ghosts in the Controller Pak, so they
-// aren't saved.
-extern "C" void osPfsIsPlug_recomp(uint8_t* rdram, recomp_context* ctx) {
-    MEM_B(0, ctx->r5) = 0; // *pattern: no pak in any port
-    ctx->r2 = 0;
-}
-
-extern "C" void osPfsInit_recomp(uint8_t* rdram, recomp_context* ctx) {
-    ctx->r2 = 1; // PFS_ERR_NOPACK
 }

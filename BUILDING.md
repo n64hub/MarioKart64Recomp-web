@@ -9,9 +9,8 @@ native or the page, then takes the same dump from its launcher's Load ROM.
 git clone --recurse-submodules https://github.com/n64hub/MarioKart64Recomp-web
 ```
 
-`lib/` holds RT64, N64ModernRuntime (with N64Recomp) and RecompFrontend from their upstream repositories, at the
-commits [N64Recomp-browser](https://github.com/n64hub/N64Recomp-browser)'s web forks are built on
-(MarioKart64Recomp itself predates RecompFrontend, so its own pins are older); N64Recomp-browser, whose `patches/`
+`lib/` holds RT64, N64ModernRuntime (with N64Recomp) and RecompFrontend from their upstream repositories, at
+MarioKart64Recomp's own commits; [N64Recomp-browser](https://github.com/n64hub/N64Recomp-browser), whose `patches/`
 puts the web support into their checkouts and whose `frontend/` makes the page; and the Mario Kart 64 decompilation
 (`lib/mk64`, whose headers the patches use). `MarioKart64RecompSyms` holds the symbols N64Recomp reads.
 
@@ -29,8 +28,9 @@ puts the web support into their checkouts and whose `frontend/` makes the page; 
 Copy your dump to the repository's root as `mk64.us.z64`, then:
 
 ```bash
-# N64Recomp-browser's patches in lib/rt64, lib/N64ModernRuntime and lib/RecompFrontend
-cmake -P lib/N64Recomp-browser/patches/apply.cmake lib
+# N64Recomp-browser's patches in lib/rt64, lib/N64ModernRuntime and lib/RecompFrontend, with the two for upstream's
+# newer rt64 and N64ModernRuntime (CMakeLists.txt asks for the same)
+cmake -P lib/N64Recomp-browser/patches/apply.cmake lib rt64-shared N64ModernRuntime-pfs
 
 # N64Recomp and RSPRecomp, from the patched N64Recomp in lib/
 cmake -S lib/N64ModernRuntime/N64Recomp -B build-n64recomp -G Ninja -DCMAKE_BUILD_TYPE=Release
