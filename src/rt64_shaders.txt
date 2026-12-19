@@ -14,9 +14,9 @@
 # recorded a load each. Not recorded: the menus past those a Grand Prix passes through (options, data, records), mirror
 # mode on the other courses, ghosts, and what a course draws further in than the AI drove. The results section's last
 # three are tools/play_plan.json's misses in Chrome and Firefox: a Grand Prix's first race's finish, its results and the
-# next course's start, played in one load as a player goes on with a cup. The luigi section's last is
-# tools/play_plan_pads.json's miss in Chrome, in a 2P Grand Prix. Flags follow settings (filtering, HDR, MSAA,
-# upscaling), so a change to one of those defaults means recording again.
+# next course's start, played in one load as a player goes on with a cup. The luigi and bowser sections' last are
+# tools/play_plan_pads.json's misses in Chrome, in a 2P Grand Prix and at Bowser's Castle with two players. Flags
+# follow settings (filtering, HDR, MSAA, upscaling), so a change to one of those defaults means recording again.
 0f0a4000 00882cff fcffffff fffe793c 0800000b
 00552078 00882cff fcffffff fffcf87c 088a000c
 00504240 00882cff fcffffff fffdf6fb 0800000b
@@ -504,6 +504,7 @@ section bowser
 00504240 00800cff fcff97ff ff2dfeff 0333320b
 00504a53 0088acff fc60b2c1 5565feff 0ccb540c
 0f0a4000 00802cff fcffffff fffe793c 0800000b
+00553078 00882cff fc121824 ff33ffff 0ccbfe08
 section dkjungle
 0f0a4000 00882cff fcffffff fffe793c 0800000c
 00553078 00882cff fc127e24 fffff3f9 0ccb5408
